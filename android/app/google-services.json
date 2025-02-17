@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "159461567575",
+    "project_id": "restaurant-3ecd3",
+    "storage_bucket": "restaurant-3ecd3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:159461567575:android:8835c6cee2742fd4a18712",
+        "android_client_info": {
+          "package_name": "com.example.devmoi"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "159461567575-3jon97bpq8v8sdl55pt86v15vi7uc8g2.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example",
+            "certificate_hash": "d79b241b51fbdee1143ca1dcc8f2565eeceef85b"
+          }
+        },
+        {
+          "client_id": "159461567575-5s1ime1et5h0idijsuq76e0emeog3ph9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDIwvAiBR4aFMZXuhzeckPcXjc502C2AkA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "159461567575-5s1ime1et5h0idijsuq76e0emeog3ph9.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "159461567575-u660iug0lo9nttqpd8cknfrnj5u9l26o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.devmoi"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
