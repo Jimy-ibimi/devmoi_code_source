@@ -1,4 +1,5 @@
 import 'package:devmoi/controller/auth.dart';
+import 'package:devmoi/view/creationpharmacie.dart';
 import 'package:flutter/material.dart';
 
 class Homepage extends StatefulWidget {
@@ -33,10 +34,30 @@ class _HomepageState extends State<Homepage> {
           child: Column(
             children: [
               Text(Auth().currentUser!.email!.toString()),
-              SizedBox(
+              Padding(
+                padding: const EdgeInsets.only(top: 150),
                 child: Column(
                   children: [
-                    Text("les plus commander"),
+                    ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(context,
+                              MaterialPageRoute(builder: (context) {
+                            return Creationpharmacie();
+                          }));
+                        },
+                        label: Text("creer votre pharmacie")),
+                    SizedBox(
+                      height: 50,
+                    ),
+                    ElevatedButton.icon(
+                        onPressed: () {},
+                        label: Text("aller a votre pharmacie")),
+                    SizedBox(
+                      height: 50,
+                    ),
+                    ElevatedButton.icon(
+                        onPressed: () {},
+                        label: Text("se connecter a une pharmacie"))
                   ],
                 ),
               )
