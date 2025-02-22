@@ -34,6 +34,7 @@ class _HomepageState extends State<Homepage> {
           child: Column(
             children: [
               Text(Auth().currentUser!.email!.toString()),
+              Text(Auth().currentUser!.uid),
               Padding(
                 padding: const EdgeInsets.only(top: 150),
                 child: Column(

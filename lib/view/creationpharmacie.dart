@@ -1,4 +1,6 @@
+import 'package:devmoi/controller/auth.dart';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Creationpharmacie extends StatefulWidget {
   const Creationpharmacie({super.key});
@@ -9,6 +11,7 @@ class Creationpharmacie extends StatefulWidget {
 
 class _CreationpharmacieState extends State<Creationpharmacie> {
   final _pharmacie = TextEditingController();
+  final _formkey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -30,36 +33,50 @@ class _CreationpharmacieState extends State<Creationpharmacie> {
                 ),
               ),
               Form(
+                  key: _formkey,
                   child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 50, horizontal: 8.0),
-                child: Column(
-                  children: [
-                    TextFormField(
-                        controller: _pharmacie,
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(),
-                          labelText: 'Entrer le nom du pharmacie',
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return "nom du pharmacie obligatoire";
-                          } else {
-                            return null;
-                          }
-                        }),
-                    Container(
-                        padding: EdgeInsets.all(10),
-                        width: double.infinity,
-                        child: ElevatedButton(
-                            onPressed: () {},
-                            child: Text(
-                              "Creer",
-                              style: TextStyle(fontSize: 20),
-                            )))
-                  ],
-                ),
-              ))
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 50, horizontal: 8.0),
+                    child: Column(
+                      children: [
+                        TextFormField(
+                            controller: _pharmacie,
+                            decoration: InputDecoration(
+                              border: OutlineInputBorder(),
+                              labelText: 'Entrer le nom du pharmacie',
+                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return "nom du pharmacie obligatoire";
+                              } else {
+                                return null;
+                              }
+                            }),
+                        Container(
+                            padding: EdgeInsets.all(10),
+                            width: double.infinity,
+                            child: ElevatedButton(
+                                onPressed: () {
+                                  if (_formkey.currentState!.validate()) {
+                                    CollectionReference _collectionReference =
+                                        FirebaseFirestore.instance
+                                            .collection("pharmacie")
+                                            .doc(Auth().currentUser!.uid)
+                                            .collection(_pharmacie.text)
+                                            .doc(Auth().currentUser!.uid)
+                                            .collection("medicament");
+
+                                    _collectionReference
+                                        .add({"nom": "paracetamol"});
+                                  }
+                                },
+                                child: Text(
+                                  "Creer",
+                                  style: TextStyle(fontSize: 20),
+                                )))
+                      ],
+                    ),
+                  ))
             ],
           ),
         ),
