@@ -1,4 +1,5 @@
 import 'package:devmoi/controller/auth.dart';
+import 'package:devmoi/controller/databasepharmacy.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -12,6 +13,7 @@ class Creationpharmacie extends StatefulWidget {
 class _CreationpharmacieState extends State<Creationpharmacie> {
   final _pharmacie = TextEditingController();
   final _formkey = GlobalKey<FormState>();
+  bool _isloading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -56,25 +58,31 @@ class _CreationpharmacieState extends State<Creationpharmacie> {
                             padding: EdgeInsets.all(10),
                             width: double.infinity,
                             child: ElevatedButton(
-                                onPressed: () async {
-                                  if (_formkey.currentState!.validate()) {
-                                    final nom = _pharmacie.text;
-                                    final _collectionReference =
-                                        FirebaseFirestore.instance
-                                            .collection("pharmacie")
-                                            .doc(Auth().currentUser!.uid);
-                                    final verify =
-                                        await _collectionReference.get();
-                                    if (verify.exists == false) {
-                                      _collectionReference
-                                          .set({"nom_pharmcie": nom});
-                                    }
-                                  }
-                                },
-                                child: Text(
-                                  "Creer",
-                                  style: TextStyle(fontSize: 20),
-                                )))
+                                onPressed: _isloading
+                                    ? null
+                                    : () async {
+                                        setState(() {
+                                          _isloading = true;
+                                        });
+                                        if (_formkey.currentState!.validate()) {
+                                          Databasepharmacy()
+                                              .createpharmacy(_pharmacie.text);
+                                          _pharmacie.text = "";
+
+                                          setState(() {
+                                            _isloading = false;
+                                          });
+                                        }
+                                        setState(() {
+                                          _isloading = false;
+                                        });
+                                      },
+                                child: _isloading
+                                    ? CircularProgressIndicator()
+                                    : Text(
+                                        "Creer",
+                                        style: TextStyle(fontSize: 20),
+                                      )))
                       ],
                     ),
                   ))

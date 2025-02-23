@@ -10,36 +10,43 @@ class Vospharmacy extends StatefulWidget {
 }
 
 class _VospharmacyState extends State<Vospharmacy> {
-  String pharmacie = "Chargement..."; // Valeur par défaut
+  List<String> nomsDocuments = []; // Utilisez une liste
 
   @override
   void initState() {
     super.initState();
-    _fetchCollection(); // Appelle la méthode ici
+    _fetchCollection(nomsDocuments); // Appelle la méthode ici
   }
 
-  Future<void> _fetchCollection() async {
+  Future<void> _fetchCollection(List<String> nomsDocuments) async {
     try {
-      final docRef = await FirebaseFirestore.instance
-          .collection('pharmacie')
-          .doc(Auth().currentUser!.uid)
-          .get();
+      CollectionReference docRef =
+          FirebaseFirestore.instance.collection(Auth().currentUser!.uid);
 
-      if (docRef.exists) {
-        final data = docRef.data();
-        final nomPharmacie = data?["nom_pharmcie"] ?? "Nom introuvable";
-        setState(() {
-          pharmacie = nomPharmacie; // Met à jour l'état
-        });
-      } else {
-        setState(() {
-          pharmacie = "Pas de pharmacie"; // Met à jour l'état
-        });
+      QuerySnapshot data = await docRef.get();
+
+      // Vérifiez le nombre de documents récupérés
+      print("Nombre de documents récupérés : ${data.docs.length}");
+
+      // Vider la liste avant d'ajouter les nouveaux noms
+      nomsDocuments.clear();
+
+      if (data.docs.isEmpty) {
+        print("Aucun document trouvé dans la collection.");
       }
+
+      for (var element in data.docs) {
+        String nom = element.id;
+        print("La pharmacie : $nom");
+        nomsDocuments.add(element.id);
+      }
+
+      print(nomsDocuments);
     } catch (e) {
+      print("Erreur lors de la récupération des documents : $e");
       setState(() {
-        pharmacie =
-            "Erreur lors de la récupération des données"; // Met à jour l'état
+        nomsDocuments
+            .clear(); // Vider la liste pour éviter de garder des anciennes valeurs
       });
     }
   }
@@ -49,16 +56,12 @@ class _VospharmacyState extends State<Vospharmacy> {
     return Scaffold(
         appBar: AppBar(
           backgroundColor: Colors.blue,
-          title: Text("pharmacie $pharmacie"),
+          title: Text("pharmacie"),
         ),
         body: SingleChildScrollView(
           child: Column(
             children: [
-              ListView.builder(itemBuilder: (context, index) {
-                return ListTile(
-                  title: Text(pharmacie),
-                );
-              })
+              Text("pharmacie"),
             ],
           ),
         ));
