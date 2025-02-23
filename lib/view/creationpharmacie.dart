@@ -56,18 +56,19 @@ class _CreationpharmacieState extends State<Creationpharmacie> {
                             padding: EdgeInsets.all(10),
                             width: double.infinity,
                             child: ElevatedButton(
-                                onPressed: () {
+                                onPressed: () async {
                                   if (_formkey.currentState!.validate()) {
-                                    CollectionReference _collectionReference =
+                                    final nom = _pharmacie.text;
+                                    final _collectionReference =
                                         FirebaseFirestore.instance
                                             .collection("pharmacie")
-                                            .doc(Auth().currentUser!.uid)
-                                            .collection(_pharmacie.text)
-                                            .doc(Auth().currentUser!.uid)
-                                            .collection("medicament");
-
-                                    _collectionReference
-                                        .add({"nom": "paracetamol"});
+                                            .doc(Auth().currentUser!.uid);
+                                    final verify =
+                                        await _collectionReference.get();
+                                    if (verify.exists == false) {
+                                      _collectionReference
+                                          .set({"nom_pharmcie": nom});
+                                    }
                                   }
                                 },
                                 child: Text(

@@ -1,4 +1,5 @@
 import 'package:devmoi/controller/auth.dart';
+import 'package:devmoi/view/Vospharmacy.dart';
 import 'package:devmoi/view/creationpharmacie.dart';
 import 'package:flutter/material.dart';
 
@@ -51,7 +52,12 @@ class _HomepageState extends State<Homepage> {
                       height: 50,
                     ),
                     ElevatedButton.icon(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(context,
+                              MaterialPageRoute(builder: (context) {
+                            return Vospharmacy();
+                          }));
+                        },
                         label: Text("aller a votre pharmacie")),
                     SizedBox(
                       height: 50,
