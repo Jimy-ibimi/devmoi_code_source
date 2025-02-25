@@ -1,5 +1,5 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:devmoi/controller/auth.dart';
+import 'package:devmoi/controller/databasepharmacy.dart';
+import 'package:devmoi/view/creationpharmacie.dart';
 import 'package:flutter/material.dart';
 
 class Vospharmacy extends StatefulWidget {
@@ -10,60 +10,65 @@ class Vospharmacy extends StatefulWidget {
 }
 
 class _VospharmacyState extends State<Vospharmacy> {
-  List<String> nomsDocuments = []; // Utilisez une liste
+  List<String> nomsDocuments = [];
 
   @override
   void initState() {
     super.initState();
-    _fetchCollection(nomsDocuments); // Appelle la méthode ici
+    fetchPharmacie(); // Appelle la méthode ici
   }
 
-  Future<void> _fetchCollection(List<String> nomsDocuments) async {
+  Future<void> fetchPharmacie() async {
     try {
-      CollectionReference docRef =
-          FirebaseFirestore.instance.collection(Auth().currentUser!.uid);
-
-      QuerySnapshot data = await docRef.get();
-
-      // Vérifiez le nombre de documents récupérés
-      print("Nombre de documents récupérés : ${data.docs.length}");
-
-      // Vider la liste avant d'ajouter les nouveaux noms
-      nomsDocuments.clear();
-
-      if (data.docs.isEmpty) {
-        print("Aucun document trouvé dans la collection.");
-      }
-
-      for (var element in data.docs) {
-        String nom = element.id;
-        print("La pharmacie : $nom");
-        nomsDocuments.add(element.id);
-      }
-
-      print(nomsDocuments);
-    } catch (e) {
-      print("Erreur lors de la récupération des documents : $e");
+      // Attendez les données de la base de données
+      List<String> result = await Databasepharmacy().fetchpharmacie();
       setState(() {
-        nomsDocuments
-            .clear(); // Vider la liste pour éviter de garder des anciennes valeurs
+        nomsDocuments = result; // Mettez à jour la liste
       });
+    } catch (e) {
+      print('Erreur lors de la récupération des données : $e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.blue,
-          title: Text("pharmacie"),
+      appBar: AppBar(
+        backgroundColor: Colors.blue,
+        title: Text("Pharmacie"),
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                itemCount: nomsDocuments.length,
+                itemBuilder: (context, index) {
+                  return Container(
+                    margin: EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                        border: Border.all(width: 1),
+                        borderRadius: BorderRadius.circular(10)),
+                    child: TextButton.icon(
+                      onPressed: () {
+                        Navigator.push(context,
+                            MaterialPageRoute(builder: (context) {
+                          return Creationpharmacie();
+                        }));
+                      },
+                      label: Text(
+                        nomsDocuments[index],
+                        textAlign: TextAlign.start,
+                      ),
+                      icon: Icon(Icons.medical_services_outlined),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
-        body: SingleChildScrollView(
-          child: Column(
-            children: [
-              Text("pharmacie"),
-            ],
-          ),
-        ));
+      ),
+    );
   }
 }

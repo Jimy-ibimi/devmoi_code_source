@@ -1,7 +1,5 @@
-import 'package:devmoi/controller/auth.dart';
 import 'package:devmoi/controller/databasepharmacy.dart';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Creationpharmacie extends StatefulWidget {
   const Creationpharmacie({super.key});
@@ -29,9 +27,10 @@ class _CreationpharmacieState extends State<Creationpharmacie> {
             children: [
               Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: Image.asset(
-                  "asset/img/medical_11540257.png",
-                  height: 200,
+                child: Icon(
+                  Icons.medical_services_outlined,
+                  size: 100,
+                  color: Colors.blue,
                 ),
               ),
               Form(

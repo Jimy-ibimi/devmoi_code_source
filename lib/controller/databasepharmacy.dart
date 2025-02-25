@@ -8,7 +8,11 @@ class Databasepharmacy {
             .collection(Auth().currentUser!.uid)
             .doc(Auth().currentUser!.uid)
             .collection(nom)
-            .doc(Auth().currentUser!.uid);
+            .doc(nom);
+    await FirebaseFirestore.instance
+        .collection(Auth().currentUser!.uid)
+        .doc(nom)
+        .set({});
     collectionReference.collection("agent").add({});
     collectionReference.collection("medicament").add({});
     print(collectionReference.id);
@@ -16,5 +20,20 @@ class Databasepharmacy {
         .collection(Auth().currentUser!.uid)
         .doc(nom)
         .id);
+  }
+
+  Future<List<String>> fetchpharmacie() async {
+    QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+        .collection(
+            Auth().currentUser!.uid) // Assurez-vous que le nom est correct
+        .get();
+    List<String> documentIds = [];
+    if (querySnapshot.docs.isEmpty) {
+      print('Aucun document trouvé.');
+    } else {
+      documentIds = querySnapshot.docs.map((doc) => doc.id).toList();
+      print('IDs des documents : $documentIds');
+    }
+    return documentIds;
   }
 }
