@@ -1,0 +1,2 @@
+D:/FLUTTER/devmoi/android/app/.cxx/Debug/2b6i122v/armeabi-v7a/CMakeFiles/edit_cache.dir
+D:/FLUTTER/devmoi/android/app/.cxx/Debug/2b6i122v/armeabi-v7a/CMakeFiles/rebuild_cache.dir

@@ -1,6 +1,6 @@
 import 'package:devmoi/controller/auth.dart';
-import 'package:devmoi/view/homepage.dart';
-import 'package:devmoi/view/loginpage.dart';
+import 'package:devmoi/view/homeapp/homepage.dart';
+import 'package:devmoi/view/homeapp/loginpage.dart';
 import 'package:flutter/material.dart';
 
 class Redirection extends StatefulWidget {
