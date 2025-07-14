@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Databaseuser {
@@ -22,5 +24,20 @@ class Databaseuser {
 
     // Si aucun établissement n'est trouvé, retourner null
     return null;
+  }
+
+  Future<void> ajoutetablissement(
+      String email, String nometablissement, String emailetablissement) async {
+    // Rechercher le document correspondant
+    var querySnapshot = await FirebaseFirestore.instance
+        .collection("users")
+        .where('email', isEqualTo: email)
+        .get();
+    for (var doc in querySnapshot.docs) {
+      await doc.reference.collection('etablissement').add({
+        "nom etablissement": nometablissement,
+        "email etablissement": emailetablissement,
+      });
+    }
   }
 }
