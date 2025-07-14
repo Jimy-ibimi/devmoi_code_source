@@ -132,6 +132,10 @@ class _FormulaireajoutagentState extends State<Formulaireajoutagent> {
 
                                     await Databaseagent().CreateAgent(
                                         widget.etablissement, agent);
+                                    await Databaseuser().ajoutetablissement(
+                                        agent.code,
+                                        widget.etablissement["nom"],
+                                        widget.etablissement["email"]);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content:
