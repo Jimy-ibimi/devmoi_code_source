@@ -1,4 +1,5 @@
 import 'package:devmoi/controller/databaseAgent.dart';
+import 'package:devmoi/controller/databaseuser.dart';
 import 'package:devmoi/modele/ModeleAgent.dart';
 import 'package:flutter/material.dart';
 
@@ -92,40 +93,26 @@ class _FormulaireajoutagentState extends State<Formulaireajoutagent> {
                     ),
                     TextFormField(
                       decoration: InputDecoration(
-                        labelText: 'code',
+                        labelText: 'email de l\'agent',
                         border: OutlineInputBorder(),
                       ),
                       validator: (value) {
                         if (value!.trim() == null || value.trim().isEmpty) {
-                          return 'Veuillez entrer un code';
-                        } else if (value.trim().length < 6) {
-                          return "Le mot de passe doit avoir plus de 5 caracteres";
+                          return 'Veuillez entrer un email';
+                        } else if (agent.code == agent.confirmcode) {
+                          return "l'email de l'agent doit etre correcte";
                         }
                         return null;
                       },
-                      onChanged: (value) {
-                        agent.code = value.trim();
+                      onChanged: (value) async {
+                        Map<String, dynamic>? user =
+                            await Databaseuser().getEmailAgent(value.trim());
+                        agent.code = user?["email"] ?? "";
+                        print("Email de l'agent: ${agent.code}");
                       },
                     ),
                     SizedBox(
                       height: 10,
-                    ),
-                    TextFormField(
-                      decoration: InputDecoration(
-                        labelText: 'Confirmer le code.',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value!.trim() == null || value.trim().isEmpty) {
-                          return 'Veuillez confirmer le code.';
-                        } else if (value.trim() != agent.code) {
-                          return "Le mot de passe ne corespond pas.";
-                        }
-                        return null;
-                      },
-                      onChanged: (value) {
-                        agent.confirmcode = value.trim();
-                      },
                     ),
                     Container(
                       margin: const EdgeInsets.only(top: 20),
@@ -141,40 +128,18 @@ class _FormulaireajoutagentState extends State<Formulaireajoutagent> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
                                             content: Text("Connexion....")));
-                                    agent.etablissement =
-                                        widget.etablissement["nom"];
-                                    var existe = await Databaseagent()
-                                        .findFirstAgentByName(
-                                            widget.etablissement, agent.nom);
-                                    if (existe != null ||
-                                        agent.nom.toLowerCase().trim() ==
-                                            widget.etablissement["proprietaire"]
-                                                .toString()
-                                                .toLowerCase()
-                                                .trim()) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              "Un agent avec ce nom existe deja."),
-                                        ),
-                                      );
-                                      setState(() {
-                                        isLoading = false;
-                                      });
-                                    } else {
-                                      await Databaseagent().CreateAgent(
-                                          widget.etablissement, agent);
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content:
-                                              Text("Agent ajouté avec succès."),
-                                        ),
-                                      );
-                                      widget.onOptionSelected();
-                                      Navigator.pop(context, true);
-                                    }
+                                    // Appel de la méthode pour ajouter l'agent
+
+                                    await Databaseagent().CreateAgent(
+                                        widget.etablissement, agent);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content:
+                                            Text("Agent ajouté avec succès."),
+                                      ),
+                                    );
+                                    widget.onOptionSelected();
+                                    Navigator.pop(context, true);
                                   }
                                 },
                           child: isLoading
