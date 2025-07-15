@@ -44,7 +44,7 @@ class _SupprimeragentState extends State<Supprimeragent> {
                           isLoading = true;
                         });
                         await Databaseagent().deleteagent(
-                            widget.nompharmacie, widget.modifie["nom"]);
+                            widget.nompharmacie, widget.modifie["email"]);
                         widget.onOptionSelected();
                         Navigator.of(context).pop();
                       },
