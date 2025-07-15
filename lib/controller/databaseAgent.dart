@@ -38,7 +38,7 @@ class Databaseagent {
   }
 
   Future<void> UpgradeAgent(Map<String, dynamic> etablissement,
-      Modeleagent agent, String anciennom) async {
+      Modeleagent agent, String emailagent) async {
     // Rechercher le document correspondant
     var querySnapshot = await FirebaseFirestore.instance
         .collection(etablissement["email"])
@@ -48,7 +48,7 @@ class Databaseagent {
       // Rechercher l'article à modifier dans la sous-collection 'articles'
       var produitsSnapshot = await doc.reference
           .collection('agent')
-          .where('nom', isEqualTo: anciennom) // Utiliser le nom actuel
+          .where('email', isEqualTo: emailagent) // Utiliser l'email actuel
           .get();
       for (var doc in produitsSnapshot.docs) {
         await doc.reference.update({
