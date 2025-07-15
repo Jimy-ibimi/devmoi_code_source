@@ -1,3 +1,4 @@
+import 'package:devmoi/controller/auth.dart';
 import 'package:devmoi/controller/databaseAgent.dart';
 import 'package:devmoi/controller/databaseEtablissement.dart';
 import 'package:devmoi/modele/ModeleAgent.dart';
@@ -121,7 +122,8 @@ class _AgentState extends State<Agent> {
             "Agent",
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
-          if (agent!.nom == widget.Etablissement["proprietaire"])
+          if (Auth().currentUser!.email.toString() ==
+              widget.Etablissement["email"])
             Container(
               width: double.infinity,
               margin: EdgeInsets.all(5),
