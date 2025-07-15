@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:devmoi/controller/auth.dart';
 import 'package:devmoi/modele/modeleArticle.dart';
 
 class Databasevente {
@@ -20,6 +21,7 @@ class Databasevente {
         "date de vente": DateTime.now().toIso8601String(),
         "produits": produits,
         "total": total,
+        "email vendeur": Auth().currentUser!.email.toString(),
       });
 
       for (var element in produits) {
@@ -63,12 +65,11 @@ class Databasevente {
       var agentsSnapshot = await doc.reference
           .collection('agent')
           .where(
-            'nom',
-            isEqualTo: vendeur,
+            'email',
+            isEqualTo: Auth().currentUser!.email.toString(),
           )
           .get();
-      if (vendeur.trim().toLowerCase() ==
-          etablissement["proprietaire"].toString().toLowerCase().trim()) {
+      if (Auth().currentUser!.email.toString() == etablissement["email"]) {
         querySnapshot.docs.first.reference.update({
           "caisse admin": FieldValue.increment(total),
         });
