@@ -15,8 +15,7 @@ class Databaseagent {
       await doc.reference.collection('agent').add({
         "nom": agent.nom,
         "postnom": agent.postnom,
-        "mot de passe": agent.code,
-        "confirmcode": agent.confirmcode,
+        "email": agent.code,
         "modifierarticle": agent.modifierarticle,
         "suprarticle": agent.suprarticle,
         "suprventes": agent.suprventes,
@@ -55,8 +54,7 @@ class Databaseagent {
         await doc.reference.update({
           "nom": agent.nom,
           "postnom": agent.postnom,
-          "mot de passe": agent.code,
-          "confirmcode": agent.confirmcode,
+          "email": agent.code,
           "modifierarticle": agent.modifierarticle,
           "suprarticle": agent.suprarticle,
           "suprventes": agent.suprventes,
@@ -131,6 +129,38 @@ class Databaseagent {
         };
       } else {
         print("Aucun agent trouvé avec le nom $nomAgentRecherche.");
+        return null; // Aucun agent trouvé avec le nom spécifié
+      }
+    }
+  }
+
+  Future<Map<String, dynamic>?> findFirstAgentByemail(
+      Map<String, dynamic> etablissement, String nomAgent) async {
+    // Rechercher le document correspondant à l'établissement
+    var querySnapshot = await FirebaseFirestore.instance
+        .collection(etablissement["email"])
+        .where('nom', isEqualTo: etablissement["nom"])
+        .get();
+
+    for (var doc in querySnapshot.docs) {
+      // Rechercher les agents dans la sous-collection 'agent'
+      var agentsSnapshot = await doc.reference
+          .collection('agent')
+          .where(
+            'email',
+            isEqualTo: nomAgent,
+          )
+          .get();
+
+      if (agentsSnapshot.docs.isNotEmpty) {
+        // Traitement des documents trouvés
+        print("on a trouvé l'agent $nomAgent");
+        return {
+          "id": agentsSnapshot.docs.first.id,
+          ...agentsSnapshot.docs.first.data(),
+        };
+      } else {
+        print("Aucun agent trouvé avec le nom $nomAgent.");
         return null; // Aucun agent trouvé avec le nom spécifié
       }
     }
