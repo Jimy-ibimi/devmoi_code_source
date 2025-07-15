@@ -125,25 +125,49 @@ class _FormulaireajoutagentState extends State<Formulaireajoutagent> {
                                     setState(() {
                                       isLoading = true;
                                     });
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                            content: Text("Connexion....")));
-                                    // Appel de la méthode pour ajouter l'agent
 
-                                    await Databaseagent().CreateAgent(
-                                        widget.etablissement, agent);
-                                    await Databaseuser().ajoutetablissement(
-                                        agent.code,
-                                        widget.etablissement["nom"],
-                                        widget.etablissement["email"]);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content:
-                                            Text("Agent ajouté avec succès."),
-                                      ),
-                                    );
-                                    widget.onOptionSelected();
-                                    Navigator.pop(context, true);
+                                    agent.etablissement =
+                                        widget.etablissement["nom"];
+                                    var existe = await Databaseagent()
+                                        .findFirstAgentByemail(
+                                            widget.etablissement, agent.code);
+                                    print("existe : $existe");
+                                    if (existe != null ||
+                                        agent.code ==
+                                            widget.etablissement["email"]
+                                                .toString()
+                                                .toLowerCase()
+                                                .trim()) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content:
+                                              Text("Cet agent existe deja."),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      setState(() {
+                                        isLoading = false;
+                                      });
+                                    } else {
+                                      // Appel de la méthode pour ajouter l'agent
+
+                                      await Databaseagent().CreateAgent(
+                                          widget.etablissement, agent);
+                                      await Databaseuser().ajoutetablissement(
+                                          agent.code,
+                                          widget.etablissement["nom"],
+                                          widget.etablissement["email"]);
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content:
+                                              Text("Agent ajouté avec succès."),
+                                        ),
+                                      );
+                                      widget.onOptionSelected();
+                                      Navigator.pop(context, true);
+                                    }
                                   }
                                 },
                           child: isLoading
