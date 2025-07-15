@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:devmoi/controller/auth.dart';
 import 'package:devmoi/modele/ModeleAgent.dart';
 import 'package:devmoi/modele/modeleconnexion.dart';
 
@@ -167,7 +168,7 @@ class Databaseagent {
   }
 
   Future<void> deleteagent(
-      Map<String, dynamic> etablissement, String nomAgent) async {
+      Map<String, dynamic> etablissement, String emailagent) async {
     // Rechercher le document correspondant
     var querySnapshot = await FirebaseFirestore.instance
         .collection(etablissement["email"])
@@ -178,7 +179,7 @@ class Databaseagent {
       // Rechercher l'agent à supprimer dans la sous-collection 'produits'
       var produitsSnapshot = await doc.reference
           .collection('agent')
-          .where('nom', isEqualTo: nomAgent)
+          .where('email', isEqualTo: emailagent)
           .get();
 
       for (var produitDoc in produitsSnapshot.docs) {
@@ -281,7 +282,7 @@ class Databaseagent {
     // Rechercher l'agent
     var produitsSnapshot = await querySnapshot.docs.first.reference
         .collection('agent')
-        .where('nom', isEqualTo: agent["nom"])
+        .where('email', isEqualTo: agent["email"])
         .get();
 
     // initialiser la caisse de l'agent .
@@ -292,10 +293,10 @@ class Databaseagent {
     // Rechercher l'agent
     var agentsSnapshot = await querySnapshot.docs.first.reference
         .collection('agent')
-        .where('nom', isEqualTo: acces.nom)
+        .where('email', isEqualTo: Auth().currentUser!.email.toString())
         .get();
 
-    if (acces.nom == etablissement["proprietaire"]) {
+    if (Auth().currentUser!.email.toString() == etablissement["email"]) {
       await querySnapshot.docs.first.reference.update({
         "caisse admin": FieldValue.increment(agent["caisse"]),
       });
