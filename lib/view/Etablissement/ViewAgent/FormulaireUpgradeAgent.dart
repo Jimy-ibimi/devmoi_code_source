@@ -26,17 +26,15 @@ class FormulaireaUpdateAgent extends StatefulWidget {
 class _FormulaireaUpdateAgentState extends State<FormulaireaUpdateAgent> {
   final _formKey = GlobalKey<FormState>();
   Modeleagent? agent;
-  String anciennom = "";
+  String emailagent = "";
   String proprietaire = "";
   bool isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    anciennom = widget.modifie["nom"];
-    proprietaire =
-        widget.etablissement["proprietaire"].toString().toLowerCase().trim();
-    print(proprietaire);
+    emailagent = widget.modifie["email"];
+    proprietaire = widget.etablissement["email"];
   }
 
   @override
@@ -92,46 +90,6 @@ class _FormulaireaUpdateAgentState extends State<FormulaireaUpdateAgent> {
                     ),
                     SizedBox(
                       height: 10,
-                    ),
-                    TextFormField(
-                      initialValue: widget.modifie["mot de passe"],
-                      decoration: InputDecoration(
-                        labelText: 'code',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value!.trim() == null || value.trim().isEmpty) {
-                          return 'Veuillez entrer un code';
-                        } else if (value.trim().length < 6) {
-                          return "Le mot de passe doit avoir plus de 5 caracteres";
-                        }
-                        return null;
-                      },
-                      onChanged: (value) {
-                        widget.modifie["mot de passe"] = value.trim();
-                      },
-                    ),
-                    SizedBox(
-                      height: 10,
-                    ),
-                    TextFormField(
-                      initialValue: widget.modifie["confirmcode"],
-                      decoration: InputDecoration(
-                        labelText: 'Confirmer le code.',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value!.trim() == null || value.trim().isEmpty) {
-                          return 'Veuillez confirmer le code.';
-                        } else if (value.trim() !=
-                            widget.modifie["mot de passe"]) {
-                          return "Le mot de passe ne corespond pas.";
-                        }
-                        return null;
-                      },
-                      onChanged: (value) {
-                        widget.modifie["confirmcode"] = value.trim();
-                      },
                     ),
                     Divider(),
                     CheckboxListTile(
@@ -267,10 +225,11 @@ class _FormulaireaUpdateAgentState extends State<FormulaireaUpdateAgent> {
                                     nom: connectagent["nom"],
                                     postnom: connectagent["postnom"],
                                     vendre: connectagent["vendre"],
-                                    code: connectagent["mot de passe"],
+                                    code: connectagent["email"],
                                     decaisse: connectagent["decaisse"],
                                     engager: connectagent["engager"],
-                                    confirmcode: connectagent["confirmcode"],
+                                    confirmcode:
+                                        connectagent["confirmcode"] ?? "",
                                     idetablissement:
                                         connectagent["idetablissement"],
                                     etablissement:
@@ -279,54 +238,22 @@ class _FormulaireaUpdateAgentState extends State<FormulaireaUpdateAgent> {
                                     voirlesventes:
                                         widget.modifie["voir les ventes"],
                                   );
+
                                   if (_formKey.currentState!.validate()) {
                                     setState(() {
                                       isLoading = true;
                                     });
-                                    var existe = false;
-                                    for (var element in widget.lstagent) {
-                                      if (element["nom"]
-                                              .toString()
-                                              .toLowerCase() ==
-                                          widget.modifie["nom"]
-                                              .toString()
-                                              .toLowerCase()) {
-                                        existe = true;
-                                      } else if (widget.modifie["nom"]
-                                              .toString()
-                                              .toLowerCase()
-                                              .trim() ==
-                                          proprietaire) {
-                                        existe = true;
-                                      }
-                                    }
-
-                                    if (existe == false ||
-                                        widget.modifie["nom"]
-                                                .toString()
-                                                .toLowerCase() ==
-                                            anciennom.toLowerCase()) {
-                                      await Databaseagent().UpgradeAgent(
-                                          widget.etablissement,
-                                          agent!,
-                                          anciennom);
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              "Agent modifié avec succès."),
-                                        ),
-                                      );
-                                      Navigator.pop(context, true);
-                                    } else {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              "Un agent avec ce nom existe déjà."),
-                                        ),
-                                      );
-                                    }
+                                    await Databaseagent().UpgradeAgent(
+                                        widget.etablissement,
+                                        agent!,
+                                        emailagent);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content:
+                                            Text("Agent modifié avec succès."),
+                                      ),
+                                    );
+                                    Navigator.pop(context, true);
                                   }
                                 },
                           child: isLoading
