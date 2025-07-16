@@ -222,7 +222,7 @@ class _AgentState extends State<Agent> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              "   ${nomsDocuments[index]["nom"]}  ${nomsDocuments[index]["postnom"]}",
+                              "   ${nomsDocuments[index]["nom"]}  ${nomsDocuments[index]["postnom"]} \n   ${nomsDocuments[index]["email"]}",
                               style: TextStyle(
                                   color: const Color.fromARGB(255, 59, 31, 108),
                                   fontWeight: FontWeight.w500),
