@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:devmoi/controller/auth.dart';
 import 'package:devmoi/modele/ModeleAgent.dart';
@@ -238,12 +240,13 @@ class Databaseagent {
     }
   }
 
-  Future<Map<String, dynamic>?> loginagent(Modeleconnexion agent) async {
+  Future<Map<String, dynamic>?> loginagent(
+      String emailetablissement, String nometablissement) async {
     try {
       // Rechercher le document correspondant
       var querySnapshot = await FirebaseFirestore.instance
-          .collection(agent.emailetablissement)
-          .where('nom', isEqualTo: agent.nometablissement)
+          .collection(emailetablissement)
+          .where('nom', isEqualTo: nometablissement)
           .get();
 
       // Parcourir chaque document trouvé
@@ -251,7 +254,7 @@ class Databaseagent {
         // Récupérer l'agent dans le document
         var produitsSnapshot = await doc.reference
             .collection('agent')
-            .where("nom", isEqualTo: agent.nomagent)
+            .where("email", isEqualTo: Auth().currentUser!.email.toString())
             .get();
 
         // Vérifier si un agent a été trouvé
@@ -270,6 +273,29 @@ class Databaseagent {
       print("Erreur lors de la connexion de l'agent: $e");
       return null; // Retourner null en cas d'erreur
     }
+  }
+
+  Future<List<Map<String, dynamic>>> recupereetblissementdansagent() async {
+    List<Map<String, dynamic>> articles = [];
+    // Récupérer l'email de l'agent connecté
+    var querySnapshot = await FirebaseFirestore.instance
+        .collection("users")
+        .where("email", isEqualTo: Auth().currentUser!.email.toString())
+        .get();
+
+    for (var doc in querySnapshot.docs) {
+      // Récupérer les articles dans la sous-collection 'produits'
+      var produitsSnapshot =
+          await doc.reference.collection('etablissement').get();
+
+      for (var produitDoc in produitsSnapshot.docs) {
+        articles.add({
+          "id": produitDoc.id,
+          ...produitDoc.data(),
+        });
+      }
+    }
+    return articles;
   }
 
   Future<void> decaisseagent(Map<String, dynamic> etablissement,
