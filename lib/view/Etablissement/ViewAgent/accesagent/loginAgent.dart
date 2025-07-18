@@ -1,9 +1,10 @@
-import 'dart:ffi';
-
+import 'package:devmoi/controller/compatibilite.dart';
 import 'package:devmoi/controller/databaseAgent.dart';
 import 'package:devmoi/controller/databaseEtablissement.dart';
 import 'package:devmoi/modele/ModeleAgent.dart';
+import 'package:devmoi/modele/modeleAdmin.dart';
 import 'package:devmoi/modele/modeleconnexion.dart';
+import 'package:devmoi/view/Etablissement/ViewAgent/agent.dart';
 import 'package:devmoi/view/Etablissement/homeEtablissement.dart';
 import 'package:flutter/material.dart';
 
@@ -15,198 +16,166 @@ class LoginAgent extends StatefulWidget {
 }
 
 class _LoginAgentState extends State<LoginAgent> {
-  bool isloading = false;
-  Modeleconnexion connexion = Modeleconnexion(
-      emailetablissement: "",
-      motdepasse: "",
-      nometablissement: "",
-      nomagent: "",
-      postnomagent: "");
+  List<Map<String, dynamic>> nomsDocuments = [];
+  bool _loading = true;
 
-  final _formKey = GlobalKey<FormState>();
+  @override
+  void initState() {
+    super.initState();
+    listEtablissement(); // Appelle la méthode ici
+  }
+
+  void changeloading() {
+    setState(() {
+      _loading = false;
+    });
+  }
+
+  Future<void> listEtablissement() async {
+    try {
+      // Attendez les données de la base de données
+      List<Map<String, dynamic>> result =
+          await Databaseagent().recupereetblissementdansagent();
+      setState(() {
+        nomsDocuments = result; // Mettez à jour la liste
+      });
+      changeloading();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Erreur lors de la récupération des données"),
+        duration: Duration(seconds: 2),
+      ));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.blue,
-        title: Text("Se connecter à un etablissement."),
+        title: Text("Etablissement."),
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            children: [
-              Icon(Icons.shopping_cart_rounded, size: 100, color: Colors.blue),
-              Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    TextFormField(
-                      decoration: InputDecoration(
-                        labelText: 'Nom',
-                        border: OutlineInputBorder(),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: _loading
+                  ? Center(
+                      child: Container(
+                        padding: EdgeInsets.only(top: 200),
+                        child: Column(
+                          children: [
+                            CircularProgressIndicator.adaptive(),
+                            Text("veuillez passienter...")
+                          ],
+                        ),
                       ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Veuillez entrer votre nom';
-                        }
-                        return null;
-                      },
-                      onChanged: (value) {
-                        connexion.nomagent = value.trim();
-                        print("voici le nom : ${connexion.nomagent}");
-                      },
-                    ),
-                    SizedBox(height: 20),
-                    TextFormField(
-                      decoration: InputDecoration(
-                        labelText: 'Nom de l\'etablissement',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Veuillez entrer le nom de l\'etablissement';
-                        }
-                        return null;
-                      },
-                      onChanged: (value) {
-                        connexion.nometablissement = value.trim();
-                      },
-                    ),
-                    SizedBox(height: 20),
-                    TextFormField(
-                      decoration: InputDecoration(
-                        labelText: "Email de l'etablissement",
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return "Veuillez entrer l'email de l'etablissement";
-                        }
-                        return null;
-                      },
-                      onChanged: (value) {
-                        connexion.emailetablissement = value.trim();
-                      },
-                    ),
-                    SizedBox(height: 20),
-                    TextFormField(
-                      decoration: InputDecoration(
-                        labelText: 'Mot de passe',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Veuillez entrer votre mot de passe';
-                        }
-                        return null;
-                      },
-                      onChanged: (value) {
-                        connexion.motdepasse = value.trim();
-                      },
-                    ),
-                    SizedBox(height: 20),
-                  ],
-                ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: isloading
-                      ? null
-                      : () async {
-                          if (_formKey.currentState!.validate()) {
-                            setState(() {
-                              isloading = true;
-                            });
-                            try {
-                              Map<String, dynamic>? connectagent =
-                                  await Databaseagent().loginagent(connexion);
-                              Map<String, dynamic>? etablissement =
-                                  await DatabaseEtablissement()
-                                      .getEtablissementParNom(connexion);
+                    )
+                  : ListView.builder(
+                      itemCount: nomsDocuments.length,
+                      itemBuilder: (context, index) {
+                        return Container(
+                          margin: EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                              border: Border.all(width: 1),
+                              borderRadius: BorderRadius.circular(10)),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: TextButton(
+                                    onPressed: () async {
+                                      String version =
+                                          "1.0.0"; // Remplacez par la version actuelle de votre application
+                                      bool versionactuel = await Compatibilite()
+                                          .verifierVersion(version);
+                                      if (versionactuel) {
+                                        Map<String, dynamic>? connectagent =
+                                            await Databaseagent().loginagent(
+                                                nomsDocuments[index]
+                                                    ["email etablissement"],
+                                                nomsDocuments[index]
+                                                    ["nom etablissement"]);
 
-                              if (connectagent != null &&
-                                  etablissement != null) {
-                                if (connectagent["mot de passe"] ==
-                                    connexion.motdepasse) {
-                                  Modeleagent agent = Modeleagent(
-                                    actif: connectagent["actif"],
-                                    creerarticle: connectagent["creerlarticle"],
-                                    ajoutarticle: connectagent["ajoutstock"],
-                                    modifierarticle:
-                                        connectagent["modifierarticle"],
-                                    suprarticle: connectagent["suprarticle"],
-                                    suprventes: connectagent["suprventes"],
-                                    supragent: connectagent["supragent"],
-                                    modifagent: connectagent["modifagent"],
-                                    voiragent: connectagent["voiragent"],
-                                    nom: connectagent["nom"],
-                                    postnom: connectagent["postnom"],
-                                    vendre: connectagent["vendre"],
-                                    code: connectagent["mot de passe"],
-                                    decaisse: connectagent["decaisse"],
-                                    engager: connectagent["engager"],
-                                    confirmcode: connectagent["confirmcode"],
-                                    idetablissement:
-                                        connectagent["idetablissement"],
-                                    etablissement:
-                                        connectagent["etablissement"],
-                                    voirlavente: true,
-                                    voirlesventes:
-                                        connectagent["voir les ventes"],
-                                  );
+                                        Modeleconnexion connexion =
+                                            Modeleconnexion(
+                                          emailetablissement:
+                                              nomsDocuments[index]
+                                                      ["email etablissement"] ??
+                                                  "",
+                                          motdepasse: nomsDocuments[index]
+                                                  ["mot de passe"] ??
+                                              "",
+                                          nometablissement: nomsDocuments[index]
+                                                  ["nom etablissement"] ??
+                                              "",
+                                          nomagent: "",
+                                          postnomagent: "",
+                                        );
 
-                                  Navigator.push(context,
-                                      MaterialPageRoute(builder: (context) {
-                                    return HomeEtablissement(
-                                      fetchEtablissement: Future.value(),
-                                      etablissement: etablissement,
-                                      acces: agent,
-                                      key: UniqueKey(),
-                                    );
-                                  }));
-                                  _formKey.currentState!.reset();
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      backgroundColor: Colors.red,
-                                      duration: Duration(seconds: 3),
-                                      content: Text("incoherence de données"),
-                                    ),
-                                  );
-                                }
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    backgroundColor: Colors.red,
-                                    duration: Duration(seconds: 3),
-                                    content: Text("incoherence de données"),
-                                  ),
-                                );
-                              }
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  backgroundColor: Colors.red,
-                                  duration: Duration(seconds: 3),
-                                  content: Text("Erreur lors de la connexion"),
-                                ),
-                              );
-                            }
-                            setState(() {
-                              isloading = false;
-                            });
-                          }
-                        },
-                  child: isloading
-                      ? CircularProgressIndicator()
-                      : Text("Se connecter"),
-                ),
-              ),
-            ],
-          ),
+                                        Map<String, dynamic>? etablissement =
+                                            await DatabaseEtablissement()
+                                                .getEtablissementParNom(
+                                                    connexion);
+
+                                        Modeleagent agent = Modeleagent(
+                                          actif: connectagent?["actif"],
+                                          creerarticle:
+                                              connectagent?["creerlarticle"],
+                                          ajoutarticle:
+                                              connectagent?["ajoutstock"],
+                                          modifierarticle:
+                                              connectagent?["modifierarticle"],
+                                          suprarticle:
+                                              connectagent?["suprarticle"],
+                                          suprventes:
+                                              connectagent?["suprventes"],
+                                          supragent: connectagent?["supragent"],
+                                          modifagent:
+                                              connectagent?["modifagent"],
+                                          voiragent: connectagent?["voiragent"],
+                                          nom: connectagent?["nom"],
+                                          postnom: connectagent?["postnom"],
+                                          vendre: connectagent?["vendre"],
+                                          code: connectagent?["email"],
+                                          decaisse: connectagent?["decaisse"],
+                                          engager: connectagent?["engager"],
+                                          confirmcode: "",
+                                          idetablissement:
+                                              connectagent?["idetablissement"],
+                                          etablissement:
+                                              connectagent?["etablissement"],
+                                          voirlavente: true,
+                                          voirlesventes:
+                                              connectagent?["voir les ventes"],
+                                        );
+
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) {
+                                              return HomeEtablissement(
+                                                  etablissement: etablissement!,
+                                                  acces: agent,
+                                                  fetchEtablissement:
+                                                      Future.value());
+                                            },
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    child: Text(
+                                      nomsDocuments[index]["nom etablissement"],
+                                      textAlign: TextAlign.start,
+                                    )),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
         ),
       ),
     );
