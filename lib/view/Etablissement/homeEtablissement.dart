@@ -67,15 +67,8 @@ class HomeEtablissementState extends State<HomeEtablissement> {
 
   bool isLoading = true;
   Future<void> reloadagent() async {
-    Modeleconnexion connexion = Modeleconnexion(
-      nometablissement: widget.etablissement["nom"],
-      emailetablissement: widget.etablissement["email"],
-      motdepasse: "",
-      nomagent: agent!.nom,
-      postnomagent: "",
-    );
-    Map<String, dynamic>? connectagent =
-        await Databaseagent().loginagent(connexion);
+    Map<String, dynamic>? connectagent = await Databaseagent()
+        .loginagent(widget.etablissement["email"], widget.etablissement["nom"]);
     newagent = Modeleagent(
       actif: connectagent?["actif"],
       creerarticle: connectagent?["creerlarticle"],
