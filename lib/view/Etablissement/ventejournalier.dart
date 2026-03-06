@@ -1,6 +1,6 @@
 import 'package:devmoi/controller/databaseVente.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:material_charts/material_charts.dart';
 
 class Ventejournalier extends StatefulWidget {
   final Map<String, dynamic> etablissement;
@@ -13,6 +13,7 @@ class Ventejournalier extends StatefulWidget {
 class _VentejournalierState extends State<Ventejournalier> {
   bool loading = true;
   List<Map<String, dynamic>> ventes = [];
+  List<BarChartData> barData = [];
   @override
   void initState() {
     super.initState();
@@ -34,6 +35,15 @@ class _VentejournalierState extends State<Ventejournalier> {
         ventes = result; // Mettez à jour la liste
         // Trier la liste par date de vente, de la plus récente à la plus ancienne
         ventes.sort((a, b) => b['date de vente'].compareTo(a['date de vente']));
+        for (var vente in ventes) {
+          var jour = vente['date de vente'].toDate();
+          String formattedDate =
+              "${jour.day.toString().padLeft(2, '0')}-${jour.month.toString().padLeft(2, '0')}-${jour.year}";
+          barData.add(BarChartData(
+            value: vente['total'].toDouble(),
+            label: formattedDate,
+          ));
+        }
       });
       changeloading();
     } catch (e) {
@@ -94,65 +104,37 @@ class _VentejournalierState extends State<Ventejournalier> {
                     padding: EdgeInsets.all(10),
                     width: (ventes.length * 70) - 20,
                     height: 220,
-                    child: BarChart(
-                      BarChartData(
-                        barGroups: ventes.map((vente) {
-                          return BarChartGroupData(
-                            x: ventes.indexOf(vente),
-                            barRods: [
-                              BarChartRodData(
-                                toY: vente['total'],
-                                color: Colors.blue,
-                                width: 10,
-                                gradient: LinearGradient(
-                                  colors: [
-                                    Colors.blue,
-                                    // ignore: deprecated_member_use
-                                    const Color.fromARGB(255, 173, 195, 213)
-                                        // ignore: deprecated_member_use
-                                        .withOpacity(0.5),
-                                    Colors.black
-                                  ],
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter,
-                                ),
-                              ),
-                            ],
-                          );
-                        }).toList(),
-                        titlesData: FlTitlesData(
-                          rightTitles: AxisTitles(
-                            sideTitles:
-                                SideTitles(showTitles: true, reservedSize: 50),
-                          ),
-                          leftTitles: AxisTitles(
-                            sideTitles: SideTitles(showTitles: false),
-                          ),
-                          topTitles: AxisTitles(
-                            sideTitles: SideTitles(showTitles: false),
-                          ),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              reservedSize: 50,
-                              interval: 200,
-                              getTitlesWidget: (value, meta) {
-                                // Assurez-vous que 'value' est un index valide
-                                if (value >= 0 && value < ventes.length) {
-                                  var unevente = ventes[value.toInt()]
-                                          ['date de vente']
-                                      .toDate();
-                                  String dateVenteStr =
-                                      "${unevente.day.toString().padLeft(2, '0')}/${unevente.month.toString().padLeft(2, '0')}\n${unevente.year}";
-                                  return Text("$dateVenteStr");
-                                }
-                                return Container(); // Retourne un conteneur vide si l'index n'est pas valide
-                              },
-                            ),
-                          ),
+                    child: MaterialBarChart(
+                      data: barData,
+                      width: 450,
+                      height: 300,
+                      style: BarChartStyle(
+                        barColor: Colors.blue,
+                        backgroundColor: Colors.transparent,
+                        gridColor: Colors.grey,
+                        barSpacing: 0.30,
+                        cornerRadius: 8.0,
+                        gradientEffect: false,
+                        labelStyle: TextStyle(
+                          color: Colors.black,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
                         ),
-                        // Removed invalid 'lineBarsData' parameter
+                        valueStyle: TextStyle(
+                          color: Colors.black,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        animationDuration: Duration(milliseconds: 2000),
+                        animationCurve: Curves.easeOutCubic,
                       ),
+                      showGrid: true,
+                      showValues: true,
+                      interactive: true,
+                      padding: EdgeInsets.all(20),
+                      onAnimationComplete: () {
+                        print('Product Categories animation completed!');
+                      },
                     ),
                   ),
                 ),

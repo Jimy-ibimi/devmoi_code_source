@@ -100,7 +100,7 @@ class _FormulaireajoutagentState extends State<Formulaireajoutagent> {
                         if (value!.trim() == null || value.trim().isEmpty) {
                           return 'Veuillez entrer un email';
                         } else if (agent.code == agent.confirmcode) {
-                          return "l'email de l'agent doit etre correcte";
+                          return "l'email de l'agent est incorrecte";
                         }
                         return null;
                       },
@@ -156,7 +156,7 @@ class _FormulaireajoutagentState extends State<Formulaireajoutagent> {
                                           widget.etablissement, agent);
                                       await Databaseuser().ajoutetablissement(
                                           agent.code,
-                                          widget.etablissement["nom"],
+                                          widget.etablissement["id"],
                                           widget.etablissement["email"]);
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(

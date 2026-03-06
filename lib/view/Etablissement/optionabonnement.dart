@@ -2,7 +2,8 @@ import 'package:devmoi/controller/paiement.dart';
 import 'package:flutter/material.dart';
 
 class PaymentPage extends StatefulWidget {
-  const PaymentPage({super.key});
+  final int montant;
+  const PaymentPage({super.key, required this.montant});
 
   @override
   State<PaymentPage> createState() => _PaymentPageState();
@@ -20,52 +21,15 @@ class _PaymentPageState extends State<PaymentPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Paiement'),
+        backgroundColor: Colors.blue,
       ),
       body: Center(
-        child: Column(
-          children: [
-            Form(
-                key: _formKey,
-                child: Column(
-                  children: [
-                    TextFormField(
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(
-                        labelText: 'Numéro de téléphone',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Veuillez entrer votre numéro de téléphone';
-                        }
-                        return null;
-                      },
-                      onChanged: (value) {
-                        setState(() {
-                          phoneNumber = int.parse(value.trim());
-                        });
-                      },
-                    ),
-                  ],
-                )),
-            ElevatedButton(
-              onPressed: () {
-                if (_formKey.currentState!.validate()) {
-                  // Remplacez les valeurs par celles nécessaires
-                  paymentService.processPayment(
-                    merchantId: '0ecfc069-973d-4079-99ff-76646aee5094',
-                    amount: '100.0',
-                    currency: 'cdf',
-                    customerNumber: '$phoneNumber',
-                    transactionReference:
-                        'txn_${DateTime.now().millisecondsSinceEpoch}',
-                    callbackUrl: 'https://yourdomain.com/callback',
-                  );
-                }
-              },
-              child: Text('Effectuer un Paiement'),
-            ),
-          ],
+        child: Text(
+          "vous devrez payer ${widget.montant} FC pour l'abonnement de votre établissement a ce numero de téléphone : 00243 82 110 44 26."
+          "Veuillez envoyer le montant de l'abonnement a ce numéro de téléphone et vous allez nous envoyez le capture pour finaliser l'abonnement."
+          "Merci de votre compréhension",
+          style: TextStyle(
+              color: Colors.blue, fontSize: 20, fontWeight: FontWeight.bold),
         ),
       ),
     );

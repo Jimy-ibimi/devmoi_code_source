@@ -14,16 +14,6 @@ class Databasevente {
         .get();
 
     for (var doc in querySnapshot.docs) {
-      // Ajouter la vente
-      await doc.reference.collection('vente').add({
-        "vendeur": vendeur,
-        "client": client,
-        "date de vente": DateTime.now().toIso8601String(),
-        "produits": produits,
-        "total": total,
-        "email vendeur": Auth().currentUser!.email.toString(),
-      });
-
       for (var element in produits) {
         final ModeleArticle article = ModeleArticle(
           nom: element["nom"],
@@ -76,8 +66,10 @@ class Databasevente {
         querySnapshot.docs.first.reference.update({
           "caisse etablissement": FieldValue.increment(total),
           "chiffre d'affaire": FieldValue.increment(total),
+          "abonnement": FieldValue.increment(100),
         });
-        verifierEtCreerDocumentSiDateAujourdhui(etablissement, total);
+        await verifierEtCreerDocumentSiDateAujourdhui(
+            etablissement, total, vendeur, client, produits);
       } else {
         if (agentsSnapshot.docs.isNotEmpty) {
           // Si l'agent existe, mettez à jour la caisse de l'agent
@@ -91,8 +83,10 @@ class Databasevente {
         querySnapshot.docs.first.reference.update({
           "caisse etablissement": FieldValue.increment(total),
           "chiffre d'affaire": FieldValue.increment(total),
+          "abonnement": FieldValue.increment(100),
         });
-        verifierEtCreerDocumentSiDateAujourdhui(etablissement, total);
+        await verifierEtCreerDocumentSiDateAujourdhui(
+            etablissement, total, vendeur, client, produits);
       }
     }
   }
@@ -135,7 +129,11 @@ class Databasevente {
   }
 
   Future<void> verifierEtCreerDocumentSiDateAujourdhui(
-      Map<String, dynamic> etablissement, double total) async {
+      Map<String, dynamic> etablissement,
+      double total,
+      var vendeur,
+      var client,
+      var produits) async {
     // Référence à la collection
     var querySnapshot = await FirebaseFirestore.instance
         .collection(etablissement["email"])
@@ -146,7 +144,7 @@ class Databasevente {
         .collection('vente du jour')
         .get();
     var ventejournalier =
-        await querySnapshot.docs.first.reference.collection('vente du jour');
+        querySnapshot.docs.first.reference.collection('vente du jour');
     DateTime aujourdhui = DateTime.now();
     String dateAujourdhuiStr =
         "${aujourdhui.year}-${aujourdhui.month.toString().padLeft(2, '0')}-${aujourdhui.day.toString().padLeft(2, '0')}"; // Format YYYY-MM-DD
@@ -163,6 +161,12 @@ class Databasevente {
       if (dateVenteStr == dateAujourdhuiStr) {
         documentTrouve = true;
         var docRef = ventejournalier.doc(doc.id);
+        docRef.collection("vente").add({
+          "vendeur": vendeur,
+          "client": client,
+          "produits": produits,
+          "total": total,
+        });
         docRef.update({
           "total": FieldValue.increment(total),
         });
@@ -173,8 +177,14 @@ class Databasevente {
 
     // Si aucun document n'a été trouvé pour aujourd'hui, on le crée
     if (!documentTrouve) {
-      await ventejournalier.add({
+      final docRef = await ventejournalier.add({
         "date de vente": DateTime.now(),
+        "total": total,
+      });
+      await docRef.collection("vente").add({
+        "vendeur": vendeur,
+        "client": client,
+        "produits": produits,
         "total": total,
       });
       print('Document créé avec succès.');
@@ -182,6 +192,30 @@ class Databasevente {
   }
 
   Future<List<Map<String, dynamic>>> recupererVenteJournalier(
+      Map<String, dynamic> etablissement) async {
+    // Référence à la collection
+    var querySnapshot = await FirebaseFirestore.instance
+        .collection(etablissement["email"])
+        .where('nom', isEqualTo: etablissement["nom"])
+        .get();
+    // Récupérer tous les documents de la collection
+    var snapshot = await querySnapshot.docs.first.reference
+        .collection('vente du jour')
+        .get();
+    List<Map<String, dynamic>>? ventes = [];
+
+    // Convertir les documents en une liste de maps
+    ventes = snapshot.docs
+        .map((doc) {
+          return {...doc.data()};
+        })
+        .toList()
+        .cast<Map<String, dynamic>>();
+
+    return ventes;
+  }
+
+  Future<List<Map<String, dynamic>>> recupererfactureJournalier(
       Map<String, dynamic> etablissement) async {
     // Référence à la collection
     var querySnapshot = await FirebaseFirestore.instance

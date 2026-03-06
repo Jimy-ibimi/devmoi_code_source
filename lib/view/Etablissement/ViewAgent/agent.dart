@@ -11,7 +11,7 @@ class Agent extends StatefulWidget {
   Map<String, dynamic> Etablissement;
   final acces;
 
-  Agent({super.key, required this.Etablissement, this.acces = ""});
+  Agent({super.key, required this.Etablissement, required this.acces});
 
   @override
   State<Agent> createState() => _AgentState();
@@ -71,7 +71,7 @@ class _AgentState extends State<Agent> {
       });
       changeloading();
     } catch (e) {
-      print('Erreur lors de la récupération des données : $e');
+      print('Erreur lors de la récupération des données ici : $e');
     }
   }
 
@@ -90,16 +90,11 @@ class _AgentState extends State<Agent> {
   }
 
   Future<void> fetchOneAgents() async {
-    Modeleconnexion connexion = Modeleconnexion(
-        emailetablissement: widget.Etablissement["email"],
-        motdepasse: widget.acces.code,
-        nometablissement: widget.Etablissement["nom"],
-        nomagent: agent!.nom,
-        postnomagent: "");
     try {
       // Attendez les données de la base de données
-      Map<String, dynamic>? result = await Databaseagent().loginagent(
-          widget.Etablissement["email"], widget.Etablissement["nom"]);
+      Map<String, dynamic>? result = await Databaseagent()
+          .findFirstAgentByemail(
+              widget.Etablissement, Auth().currentUser!.email.toString());
       setState(() {
         oneagent = result!; // Mettez à jour la liste
       });
@@ -107,13 +102,14 @@ class _AgentState extends State<Agent> {
     } catch (e) {
       ScaffoldMessenger(
           child: SnackBar(
-        content: Text("Erreur lors de la récupération des données : $e"),
+        content: Text("Erreur lors de la récupération des données merci : $e"),
         duration: Duration(seconds: 2),
         backgroundColor: Colors.red,
       ));
     }
   }
 
+  @override
   Widget build(BuildContext context) {
     return Center(
       child: Column(
@@ -148,7 +144,13 @@ class _AgentState extends State<Agent> {
                               color: const Color.fromARGB(255, 59, 31, 108),
                               fontWeight: FontWeight.w500)),
                       Text(
-                        "   ${widget.Etablissement["proprietaire"]} vous avez  ${widget.Etablissement["caisse admin"]}",
+                        "   ${widget.Etablissement["proprietaire"]} vous avez :  ${widget.Etablissement["caisse admin"]}",
+                        style: TextStyle(
+                            color: const Color.fromARGB(255, 59, 31, 108),
+                            fontWeight: FontWeight.w500),
+                      ),
+                      Text(
+                        "   Votre abonnement :  ${widget.Etablissement["abonnement"]}",
                         style: TextStyle(
                             color: const Color.fromARGB(255, 59, 31, 108),
                             fontWeight: FontWeight.w500),

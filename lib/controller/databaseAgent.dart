@@ -167,6 +167,7 @@ class Databaseagent {
         return null; // Aucun agent trouvé avec le nom spécifié
       }
     }
+    return null;
   }
 
   Future<void> deleteagent(
@@ -175,6 +176,11 @@ class Databaseagent {
     var querySnapshot = await FirebaseFirestore.instance
         .collection(etablissement["email"])
         .where('nom', isEqualTo: etablissement["nom"])
+        .get();
+
+    var user = await FirebaseFirestore.instance
+        .collection("users")
+        .where('email', isEqualTo: emailagent)
         .get();
 
     for (var doc in querySnapshot.docs) {
@@ -187,6 +193,17 @@ class Databaseagent {
       for (var produitDoc in produitsSnapshot.docs) {
         // Supprimer l'article
         await produitDoc.reference.delete();
+      }
+
+      for (var oneuser in user.docs) {
+        // Supprimer l'utilisateur
+        var produitsSnapshot = await oneuser.reference
+            .collection('etablissement')
+            .where('nom etablissement', isEqualTo: doc.reference.id)
+            .get();
+        for (var produitDoc in produitsSnapshot.docs) {
+          await produitDoc.reference.delete();
+        }
       }
     }
   }
@@ -246,25 +263,23 @@ class Databaseagent {
       // Rechercher le document correspondant
       var querySnapshot = await FirebaseFirestore.instance
           .collection(emailetablissement)
-          .where('nom', isEqualTo: nometablissement)
+          .doc(nometablissement)
           .get();
 
       // Parcourir chaque document trouvé
-      for (var doc in querySnapshot.docs) {
-        // Récupérer l'agent dans le document
-        var produitsSnapshot = await doc.reference
-            .collection('agent')
-            .where("email", isEqualTo: Auth().currentUser!.email.toString())
-            .get();
-
-        // Vérifier si un agent a été trouvé
-        if (produitsSnapshot.docs.isNotEmpty) {
-          var produitDoc =
-              produitsSnapshot.docs.first; // Prendre le premier agent trouvé
-          return {
-            ...produitDoc.data(), // Ajouter les données de l'agent
-          };
-        }
+      // Récupérer l'agent dans le document
+      var produitsSnapshot = await querySnapshot.reference
+          .collection('agent')
+          .where("email", isEqualTo: Auth().currentUser!.email.toString())
+          .get();
+      print(Auth().currentUser!.email.toString());
+      // Vérifier si un agent a été trouvé
+      if (produitsSnapshot.docs.isNotEmpty) {
+        var produitDoc =
+            produitsSnapshot.docs.first; // Prendre le premier agent trouvé
+        return {
+          ...produitDoc.data(), // Ajouter les données de l'agent
+        };
       }
 
       // Si aucun agent n'est trouvé, retourner null

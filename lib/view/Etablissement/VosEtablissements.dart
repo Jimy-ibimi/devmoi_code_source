@@ -82,16 +82,6 @@ class _VospharmacyState extends State<Vospharmacy> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              IconButton(
-                                onPressed: () {
-                                  Navigator.push(context,
-                                      MaterialPageRoute(builder: (context) {
-                                    return PaymentPage();
-                                  }));
-                                },
-                                icon: Icon(Icons.shopping_cart_rounded,
-                                    size: 40, color: Colors.blue),
-                              ),
                               Expanded(
                                 child: TextButton(
                                     onPressed: () async {
@@ -99,21 +89,45 @@ class _VospharmacyState extends State<Vospharmacy> {
                                           "1.0.0"; // Remplacez par la version actuelle de votre application
                                       bool versionactuel = await Compatibilite()
                                           .verifierVersion(version);
+                                      bool isValid =
+                                          await DatabaseEtablissement()
+                                              .verfierabonnementetablissement(
+                                                  nomsDocuments[index]);
+
                                       if (versionactuel) {
-                                        Navigator.push(context,
+                                        if (isValid) {
+                                          Navigator.push(context,
+                                              MaterialPageRoute(
+                                                  builder: (context) {
+                                            return HomeEtablissement(
+                                              fetchEtablissement:
+                                                  listEtablissement(),
+                                              etablissement:
+                                                  nomsDocuments[index],
+                                              key: UniqueKey(),
+                                              acces: Modeleadmin(
+                                                nom: nomsDocuments[index]
+                                                    ["proprietaire"],
+                                              ),
+                                            );
+                                          }));
+                                        } else {
+                                          Navigator.push(
+                                            context,
                                             MaterialPageRoute(
-                                                builder: (context) {
-                                          return HomeEtablissement(
-                                            fetchEtablissement:
-                                                listEtablissement(),
-                                            etablissement: nomsDocuments[index],
-                                            key: UniqueKey(),
-                                            acces: Modeleadmin(
-                                              nom: nomsDocuments[index]
-                                                  ["proprietaire"],
+                                              builder: (context) => PaymentPage(
+                                                  montant: nomsDocuments[index]
+                                                      ["abonnement"]),
                                             ),
                                           );
-                                        }));
+                                        }
+                                      } else {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(SnackBar(
+                                          content: Text(
+                                              "Veuillez mettre à jour l'application pour continuer."),
+                                          duration: Duration(seconds: 2),
+                                        ));
                                       }
                                     },
                                     child: Text(

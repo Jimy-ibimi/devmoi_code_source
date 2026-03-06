@@ -5,6 +5,7 @@ import 'package:devmoi/modele/modeleconnexion.dart';
 
 class DatabaseEtablissement {
   Future<void> createEtablissement(Modeleetablissement etablissement) async {
+    DateTime now = DateTime.now();
     CollectionReference collectionReference = await FirebaseFirestore.instance
         .collection(Auth().currentUser!.email.toString());
     collectionReference.add({
@@ -14,6 +15,14 @@ class DatabaseEtablissement {
       "adresse": etablissement.adresse,
       "email": etablissement.email,
       "telephone": etablissement.telephone,
+      "date de creation": DateTime(
+        now.year +
+            (now.month == 12 ? 1 : 0), // Gérer le passage à l'année suivante
+        (now.month % 12) + 1, // Mois suivant
+        now.day,
+      ),
+      "caisse etablissement": 0,
+      "caisse admin": 0,
     });
   }
 
@@ -50,7 +59,7 @@ class DatabaseEtablissement {
 
     // Rechercher l'établissement par nom
     var querySnapshot = await collectionReference
-        .where('nom', isEqualTo: agent.nometablissement)
+        .where('id', isEqualTo: agent.nometablissement)
         .get();
 
     // Vérifier si des documents ont été trouvés
@@ -126,5 +135,25 @@ class DatabaseEtablissement {
           .docs.first["caisse admin"]), // Soustraire la caisse admin
       "caisse admin": 0,
     });
+  }
+
+  Future<bool> verfierabonnementetablissement(
+      Map<String, dynamic> etablissement) async {
+    DateTime now = DateTime.now();
+    DateTime creationDate = etablissement["date de creation"].toDate();
+
+    print("Date actuelle: $now");
+    print("Date du mois prochain: $creationDate");
+
+    // Vérifiez si nous sommes au même jour du mois prochain
+    if (now.year == creationDate.year &&
+        now.month == creationDate.month &&
+        now.day == creationDate.day) {
+      return false; // L'établissement existe mais nous sommes au même jour du mois prochain
+    } else if (now.isBefore(creationDate)) {
+      return true; // L'établissement existe et nous sommes avant le même jour du mois prochain
+    } else {
+      return false; // L'établissement existe mais nous sommes après le même jour du mois prochain
+    }
   }
 }

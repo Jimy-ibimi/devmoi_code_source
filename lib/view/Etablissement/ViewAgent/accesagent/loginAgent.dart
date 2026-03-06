@@ -17,6 +17,7 @@ class LoginAgent extends StatefulWidget {
 
 class _LoginAgentState extends State<LoginAgent> {
   List<Map<String, dynamic>> nomsDocuments = [];
+  List<Map<String, dynamic>> nomsetablissemnt = [];
   bool _loading = true;
 
   @override
@@ -36,6 +37,21 @@ class _LoginAgentState extends State<LoginAgent> {
       // Attendez les données de la base de données
       List<Map<String, dynamic>> result =
           await Databaseagent().recupereetblissementdansagent();
+      for (var element in result) {
+        Modeleconnexion connexion = Modeleconnexion(
+          emailetablissement: element["email etablissement"] ?? "",
+          motdepasse: element["mot de passe"] ?? "",
+          nometablissement: element["nom etablissement"] ?? "",
+          nomagent: "",
+          postnomagent: "",
+        );
+
+        Map<String, dynamic>? etablissement =
+            await DatabaseEtablissement().getEtablissementParId(connexion);
+        setState(() {
+          nomsetablissemnt.add(etablissement as Map<String, dynamic>);
+        });
+      }
       setState(() {
         nomsDocuments = result; // Mettez à jour la liste
       });
@@ -115,8 +131,12 @@ class _LoginAgentState extends State<LoginAgent> {
 
                                         Map<String, dynamic>? etablissement =
                                             await DatabaseEtablissement()
-                                                .getEtablissementParNom(
+                                                .getEtablissementParId(
                                                     connexion);
+                                        bool verif =
+                                            await DatabaseEtablissement()
+                                                .verfierabonnementetablissement(
+                                                    etablissement!);
 
                                         Modeleagent agent = Modeleagent(
                                           actif: connectagent?["actif"],
@@ -150,22 +170,33 @@ class _LoginAgentState extends State<LoginAgent> {
                                               connectagent?["voir les ventes"],
                                         );
 
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) {
-                                              return HomeEtablissement(
-                                                  etablissement: etablissement!,
-                                                  acces: agent,
-                                                  fetchEtablissement:
-                                                      Future.value());
-                                            },
-                                          ),
-                                        );
+                                        if (verif) {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) {
+                                                return HomeEtablissement(
+                                                    etablissement:
+                                                        etablissement!,
+                                                    acces: agent,
+                                                    fetchEtablissement:
+                                                        Future.value());
+                                              },
+                                            ),
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(SnackBar(
+                                            content: Text(
+                                                "Abonnement expiré ou non valide"),
+                                            duration: Duration(seconds: 4),
+                                            backgroundColor: Colors.red,
+                                          ));
+                                        }
                                       }
                                     },
                                     child: Text(
-                                      nomsDocuments[index]["nom etablissement"],
+                                      nomsetablissemnt[index]["nom"],
                                       textAlign: TextAlign.start,
                                     )),
                               ),
